@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ebelik Okey - Jinekolojik Kanser Farkındalık Oyunu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffd6f0 0%, #c2e0ff 50%, #e6d5f5 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animasyonlu arka plan */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 182, 193, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(176, 224, 230, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(221, 160, 221, 0.3) 0%, transparent 50%);
+            animation: bgPulse 8s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes bgPulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 30px;
+            padding: 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 95%;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Başlık */
+        h1 {
+            text-align: center;
+            color: #d946ef;
+            font-size: 2.2em;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #8b5cf6;
+            font-size: 0.95em;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        /* Ses kontrolü */
+        .sound-toggle {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 1.2em;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .sound-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        /* Bilgi barı */
+        .info-bar {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .info-item {
+            background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);
+            padding: 12px 20px;
+            border-radius: 15px;
+            font-weight: bold;
+            color: #333;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            font-size: 0.95em;
+        }
+
+        /* Oyun tahtası */
+        .game-area {
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: inset 0 4px 15px rgba(0, 0, 0, 0.1);
+            min-height: 400px;
+        }
+
+        /* Taşlar alanı */
+        .tiles-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .tile {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            transform-style: preserve-3d;
+            font-weight: bold;
+            color: #333;
+            font-size: 1.1em;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tile::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.6) 0%, transparent 100%);
+            border-radius: 15px;
+            pointer-events: none;
+        }
+
+        .tile:hover:not(.matched):not(.disabled) {
+            transform: translateY(-8px) rotateX(10deg);
+            box-shadow: 0 12px 25px rgba(217, 70, 239, 0.4);
+            background: linear-gradient(135deg, #ffeef8 0%, #e6f3ff 100%);
+        }
+
+        .tile.selected {
+            background: linear-gradient(135deg, #ffd6f0 0%, #c2e0ff 100%);
+            transform: scale(1.08) translateY(-5px);
+            box-shadow: 0 8px 20px rgba(217, 70, 239, 0.5);
+            border: 3px solid #d946ef;
+        }
+
+        .tile.matched {
+            background: linear-gradient(135deg, #86efac 0%, #6ee7b7 100%);
+            animation: matchPulse 0.6s ease;
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        .tile.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        @keyframes matchPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        /* Eşleşen setler alanı */
+        .matched-sets {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 15px;
+            min-height: 60px;
+        }
+
+        .matched-sets h3 {
+            color: #8b5cf6;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .set-display {
+            display: inline-block;
+            background: linear-gradient(135deg, #86efac 0%, #6ee7b7 100%);
+            padding: 8px 15px;
+            border-radius: 10px;
+            margin: 5px;
+            font-weight: bold;
+            color: #065f46;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Kontroller */
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 14px 28px;
+            font-size: 1.05em;
+            font-weight: bold;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.25);
+            color: white;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .btn-leaderboard {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        }
+
+        .btn-match {
+            background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.35);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Modal genel */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            padding: 35px;
+            border-radius: 25px;
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.4s ease;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-content h2 {
+            color: #d946ef;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .modal-content p {
+            color: #555;
+            margin-bottom: 15px;
+            line-height: 1.7;
+            font-size: 1.05em;
+        }
+
+        /* Bilgi kartı */
+        .info-card {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 5px solid #f59e0b;
+            font-style: italic;
+            color: #92400e;
+            font-size: 1.05em;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Liderlik tablosu */
+        .leaderboard-list {
+            text-align: left;
+            margin: 20px 0;
+        }
+
+        .leaderboard-item {
+            background: linear-gradient(135deg, #e0e7ff 0%, #ddd6fe 100%);
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .leaderboard-item .rank {
+            font-weight: bold;
+            color: #5b21b6;
+            font-size: 1.2em;
+            margin-right: 10px;
+        }
+
+        .leaderboard-item .name {
+            flex-grow: 1;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .leaderboard-item .score {
+            color: #d946ef;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        /* İsim girişi */
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #d946ef;
+            border-radius: 10px;
+            font-size: 1em;
+            margin: 15px 0;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            border-color: #8b5cf6;
+            box-shadow: 0 0 10px rgba(217, 70, 239, 0.3);
+        }
+
+        /* Konfeti */
+        .confetti {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            background: #f0f;
+            z-index: 2500;
+            animation: confettiFall 3s linear;
+        }
+
+        @keyframes confettiFall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Talimatlar */
+        .instructions {
+            background: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 100%);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            text-align: center;
+            color: #1e40af;
+            font-size: 0.95em;
+            border: 2px solid #bfdbfe;
+            font-weight: 600;
+        }
+
+        /* Mobil uyumluluk */
+        @media (max-width: 600px) {
+            h1 { font-size: 1.7em; }
+            .tile { font-size: 0.95em; padding: 15px; min-height: 70px; }
+            .info-item { padding: 10px 15px; font-size: 0.85em; }
+            button { padding: 12px 20px; font-size: 0.95em; }
+            .modal-content { padding: 25px; }
+        }
+
+        /* Yükleme animasyonu */
+        .loading {
+            text-align: center;
+            color: #8b5cf6;
+            font-size: 1.2em;
+            margin: 20px 0;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="sound-toggle" id="soundToggle" onclick="toggleSound()">🔊</button>
+        
+        <h1>🌸 Ebelik Okey 🌸</h1>
+        <p class="subtitle">Jinekolojik Kanser Farkındalık Oyunu</p>
+        
+        <div class="instructions">
+            📝 İki taş seçin ve eşleştirin! Her doğru eşleşme 10 puan kazandırır. 90 saniyeniz var!
+        </div>
+
+        <div class="info-bar">
+            <div class="info-item">⏱️ Süre: <span id="timer">90</span>s</div>
+            <div class="info-item">🎯 Puan: <span id="score">0</span></div>
+            <div class="info-item">🏆 En Yüksek: <span id="highScore">0</span></div>
+        </div>
+
+        <div class="game-area">
+            <div class="tiles-container" id="tilesContainer">
+                <div class="loading">Oyun hazırlanıyor</div>
+            </div>
+
+            <div class="matched-sets">
+                <h3>✅ Eşleşen Setler</h3>
+                <div id="matchedSets"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-start" onclick="startGame()" id="startBtn">🎮 Başla</button>
+            <button class="btn-match" onclick="checkMatch()" id="matchBtn" disabled>🔗 Eşleştir</button>
+            <button class="btn-reset" onclick="resetGame()">🔄 Yeniden</button>
+            <button class="btn-leaderboard" onclick="showLeaderboard()">🏆 Liderlik Tablosu</button>
+        </div>
+    </div>
+
+    <!-- Bilgi Kartı Modal -->
+    <div id="infoModal" class="modal">
+        <div class="modal-content">
+            <h2>💡 Bilgi Kartı</h2>
+            <div class="info-card" id="infoCardText"></div>
+            <button class="btn-start" onclick="closeInfoCard()">Tamam</button>
+        </div>
+    </div>
+
+    <!-- Oyun Sonu Modal -->
+    <div id="endModal" class="modal">
+        <div class="modal-content">
+            <h2 id="endTitle">🎉 Tebrikler!</h2>
+            <p id="endMessage"></p>
+            <div class="info-card" id="endInfoCard"></div>
+            <p><strong>Puanınız:</strong> <span id="finalScore"></span></p>
+            <input type="text" id="playerName" placeholder="Adınızı girin" maxlength="20">
+            <button class="btn-start" onclick="saveScore()">💾 Skoru Kaydet</button>
+            <button class="btn-reset" onclick="closeEndModal(); startGame();">🎮 Tekrar Oyna</button>
+            <button class="btn-leaderboard" onclick="shareScore()">📤 Paylaş</button>
+        </div>
+    </div>
+
+    <!-- Liderlik Tablosu Modal -->
+    <div id="leaderboardModal" class="modal">
+        <div class="modal-content">
+            <h2>🏆 Liderlik Tablosu</h2>
+            <div class="leaderboard-list" id="leaderboardList"></div>
+            <button class="btn-start" onclick="closeLeaderboard()">Kapat</button>
+            <button class="btn-reset" onclick="clearLeaderboard()">🗑️ Tabloyu Temizle</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // ======================
+        // OYUN DEĞİŞKENLERİ
+        // ======================
+        
+        // Oyun kelimeleri (jinekolojik kanser ile ilgili terimler)
+        const gameWords = ['kanser', 'jinekoloji', 'papsmear', 'mamografi', 'ketem', 'spekulum'];
+        
+        // Bilgi kartları
+        const infoCards = [
+            "KETEM taramaları hayat kurtarır.",
+            "Pap smear, serviks kanserinin erken tanısında önemlidir.",
+            "Mamografi, 40 yaş üzeri kadınlarda taramanın altın standardıdır.",
+            "Spekulum muayenesi jinekolojik değerlendirmenin ilk adımıdır.",
+            "Erken tanı, yaşam kurtarır. Rutin jinekolojik kontrolleri ihmal etme.",
+            "KETEM merkezleri ücretsiz hizmet verir."
+        ];
+
+        // Oyun durumu
+        let tiles = [];
+        let selectedTiles = [];
+        let matchedPairs = [];
+        let score = 0;
+        let timeRemaining = 90;
+        let timerInterval = null;
+        let gameActive = false;
+        let soundEnabled = true;
+
+        // Ses bağlamı
+        let audioContext = null;
+
+        // ======================
+        // OYUN BAŞLATMA
+        // ======================
+        
+        function initGame() {
+            loadHighScore();
+            createTiles();
+            updateDisplay();
+        }
+
+        function createTiles() {
+            // Her kelimeden 2 taş oluştur (toplam 12 taş)
+            tiles = [];
+            gameWords.forEach(word => {
+                tiles.push({ word: word, matched: false, id: Math.random() });
+                tiles.push({ word: word, matched: false, id: Math.random() });
+            });
+            
+            // Karıştır
+            tiles.sort(() => Math.random() - 0.5);
+            
+            renderTiles();
+        }
+
+        function renderTiles() {
+            const container = document.getElementById('tilesContainer');
+            container.innerHTML = '';
+            
+            tiles.forEach((tile, index) => {
+                const tileElement = document.createElement('div');
+                tileElement.className = 'tile';
+                if (tile.matched) tileElement.classList.add('matched', 'disabled');
+                if (!gameActive) tileElement.classList.add('disabled');
+                
+                tileElement.textContent = tile.word;
+                tileElement.dataset.index = index;
+                tileElement.onclick = () => selectTile(index);
+                
+                container.appendChild(tileElement);
+            });
+        }
+
+        function startGame() {
+            gameActive = true;
+            score = 0;
+            timeRemaining = 90;
+            selectedTiles = [];
+            matchedPairs = [];
+            
+            createTiles();
+            updateDisplay();
+            startTimer();
+            
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('matchBtn').disabled = false;
+            
+            playSound('start');
+            showMessage('Oyun başladı! 🎮');
+        }
+
+        function resetGame() {
+            stopTimer();
+            gameActive = false;
+            selectedTiles = [];
+            matchedPairs = [];
+            
+            createTiles();
+            updateDisplay();
+            
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('matchBtn').disabled = true;
+            document.getElementById('matchedSets').innerHTML = '';
+            
+            playSound('click');
+        }
+
+        // ======================
+        // TAŞ SEÇİMİ VE EŞLEŞTİRME
+        // ======================
+        
+        function selectTile(index) {
+            if (!gameActive) return;
+            if (tiles[index].matched) return;
+            if (selectedTiles.includes(index)) {
+                // Seçimi kaldır
+                selectedTiles = selectedTiles.filter(i => i !== index);
+                playSound('click');
+            } else {
+                if (selectedTiles.length < 2) {
+                    selectedTiles.push(index);
+                    playSound('click');
+                }
+            }
+            
+            updateTileSelection();
+            document.getElementById('matchBtn').disabled = selectedTiles.length !== 2;
+        }
+
+        function updateTileSelection() {
+            const tileElements = document.querySelectorAll('.tile');
+            tileElements.forEach((el, index) => {
+                if (selectedTiles.includes(index)) {
+                    el.classList.add('selected');
+                } else {
+                    el.classList.remove('selected');
+                }
+            });
+        }
+
+        function checkMatch() {
+            if (selectedTiles.length !== 2) return;
+            
+            const [index1, index2] = selectedTiles;
+            const tile1 = tiles[index1];
+            const tile2 = tiles[index2];
+            
+            if (tile1.word === tile2.word) {
+                // Eşleşme başarılı
+                tile1.matched = true;
+                tile2.matched = true;
+                matchedPairs.push(tile1.word);
+                score += 10;
+                
+                playSound('success');
+                showMessage('✅ Harika eşleşme! +10 puan');
+                createConfetti();
+                
+                // Bilgi kartı göster
+                setTimeout(() => showInfoCard(), 500);
+                
+                // Eşleşen seti göster
+                updateMatchedSets();
+                
+            } else {
+                // Eşleşme başarısız
+                score = Math.max(0, score - 2);
+                playSound('error');
+                showMessage('❌ Eşleşmedi! -2 puan');
+            }
+            
+            selectedTiles = [];
+            renderTiles();
+            updateDisplay();
+            document.getElementById('matchBtn').disabled = true;
+            
+            // Tüm eşleşmeler tamamlandı mı?
+            if (matchedPairs.length === gameWords.length) {
+                setTimeout(() => endGame(true), 1000);
+            }
+        }
+
+        function updateMatchedSets() {
+            const container = document.getElementById('matchedSets');
+            container.innerHTML = '';
+            matchedPairs.forEach(word => {
+                const setDiv = document.createElement('div');
+                setDiv.className = 'set-display';
+                setDiv.textContent = `✓ ${word}`;
+                container.appendChild(setDiv);
+            });
+        }
+
+        // ======================
+        // SÜRE SAYACI
+        // ======================
+        
+        function startTimer() {
+            stopTimer();
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateDisplay();
+                
+                if (timeRemaining <= 0) {
+                    endGame(false);
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        // ======================
+        // OYUN SONU
+        // ======================
+        
+        function endGame(won) {
+            stopTimer();
+            gameActive = false;
+            
+            const modal = document.getElementById('endModal');
+            const title = document.getElementById('endTitle');
+            const message = document.getElementById('endMessage');
+            const infoCard = document.getElementById('endInfoCard');
+            
+            if (won) {
+                title.textContent = '🎉 Tebrikler! Tüm Eşleşmeleri Buldunuz!';
+                message.textContent = 'Harika bir performans sergileyerek tüm eşleşmeleri doğru yaptınız!';
+                playSound('celebration');
+                createMassConfetti();
+            } else {
+                title.textContent = '⏰ Süre Doldu!';
+                message.textContent = `${matchedPairs.length} / ${gameWords.length} eşleşme buldunuz.`;
+                playSound('end');
+            }
+            
+            infoCard.textContent = infoCards[Math.floor(Math.random() * infoCards.length)];
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('playerName').value = '';
+            
+            modal.style.display = 'flex';
+        }
+
+        function closeEndModal() {
+            document.getElementById('endModal').style.display = 'none';
+        }
+
+        // ======================
+        // LİDERLİK TABLOSU
+        // ======================
+        
+        function saveScore() {
+            const name = document.getElementById('playerName').value.trim();
+            if (!name) {
+                showMessage('Lütfen adınızı girin!');
+                return;
+            }
+            
+            const leaderboard = getLeaderboard();
+            leaderboard.push({
+                name: name,
+                score: score,
+                date: new Date().toLocaleDateString('tr-TR')
+            });
+            
+            // En yüksek 5 skoru tut
+            leaderboard.sort((a, b) => b.score - a.score);
+            const top5 = leaderboard.slice(0, 5);
+            
+            localStorage.setItem('ebelikOkeyLeaderboard', JSON.stringify(top5));
+            
+            // En yüksek skoru güncelle
+            if (score > parseInt(localStorage.getItem('ebelikOkeyHighScore') || '0')) {
+                localStorage.setItem('ebelikOkeyHighScore', score.toString());
+                loadHighScore();
+            }
+            
+            showMessage('✅ Skorunuz kaydedildi!');
+            playSound('success');
+            closeEndModal();
+            showLeaderboard();
+        }
+
+        function getLeaderboard() {
+            const data = localStorage.getItem('ebelikOkeyLeaderboard');
+            return data ? JSON.parse(data) : [];
+        }
+
+        function showLeaderboard() {
+            const leaderboard = getLeaderboard();
+            const list = document.getElementById('leaderboardList');
+            list.innerHTML = '';
+            
+            if (leaderboard.length === 0) {
+                list.innerHTML = '<p style="text-align:center; color:#888;">Henüz skor kaydedilmedi.</p>';
+            } else {
+                leaderboard.forEach((entry, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'leaderboard-item';
+                    item.innerHTML = `
+                        <span class="rank">${index + 1}.</span>
+                        <span class="name">${entry.name}</span>
+                        <span class="score">${entry.score} puan</span>
+                    `;
+                    list.appendChild(item);
+                });
+            }
+            
+            document.getElementById('leaderboardModal').style.display = 'flex';
+        }
+
+        function closeLeaderboard() {
+            document.getElementById('leaderboardModal').style.display = 'none';
+        }
+
+        function clearLeaderboard() {
+            if (confirm('Liderlik tablosunu silmek istediğinizden emin misiniz?')) {
+                localStorage.removeItem('ebelikOkeyLeaderboard');
+                showMessage('🗑️ Liderlik tablosu temizlendi!');
+                closeLeaderboard();
+            }
+        }
+
+        function loadHighScore() {
+            const highScore = localStorage.getItem('ebelikOkeyHighScore') || '0';
+            document.getElementById('highScore').textContent = highScore;
+        }
+
+        // ======================
+        // BİLGİ KARTI
+        // ======================
+        
+        function showInfoCard() {
+            const card = infoCards[Math.floor(Math.random() * infoCards.length)];
+            document.getElementById('infoCardText').textContent = card;
+            document.getElementById('infoModal').style.display = 'flex';
+        }
+
+        function closeInfoCard() {
+            document.getElementById('infoModal').style.display = 'none';
+        }
+
+        // ======================
+        // GÖRSEL EFEKTLER
+        // ======================
+        
+        function createConfetti() {
+            const colors = ['#ffc0cb', '#ffb6c1', '#dda0dd', '#b0e0e6', '#98fb98', '#ffd700'];
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 0.3 + 's';
+                    confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 30);
+            }
+        }
+
+        function createMassConfetti() {
+            const colors = ['#ffc0cb', '#ffb6c1', '#dda0dd', '#b0e0e6', '#98fb98', '#ffd700'];
+            for (let i = 0; i < 80; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    confetti.style.animationDuration = (2 + Math.random() * 2) + 's';
+                    confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 4000);
+                }, i * 20);
+            }
+        }
+
+        function showMessage(msg) {
+            const existingMsg = document.querySelector('.temp-message');
+            if (existingMsg) existingMsg.remove();
+            
+            const message = document.createElement('div');
+            message.className = 'temp-message';
+            message.textContent = msg;
+            message.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(217, 70, 239, 0.95);
+                color: white;
+                padding: 20px 40px;
+                border-radius: 15px;
+                font-weight: bold;
+                z-index: 3000;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+                animation: fadeIn 0.3s ease;
+                font-size: 1.1em;
+            `;
+            document.body.appendChild(message);
+            setTimeout(() => {
+                message.style.animation = 'fadeOut 0.3s ease';
+                setTimeout(() => message.remove(), 300);
+            }, 2000);
+        }
+
+        // ======================
+        // SES SİSTEMİ
+        // ======================
+        
+        function initAudioContext() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            initAudioContext();
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            switch(type) {
+                case 'click':
+                    oscillator.frequency.value = 400;
+                    gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.1);
+                    break;
+                    
+                case 'success':
+                    [523.25, 659.25, 783.99].forEach((freq, i) => {
+                        const osc = audioContext.createOscillator();
+                        const gain = audioContext.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioContext.destination);
+                        osc.frequency.value = freq;
+                        gain.gain.setValueAtTime(0.2, audioContext.currentTime + i * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + i * 0.08 + 0.3);
+                        osc.start(audioContext.currentTime + i * 0.08);
+                        osc.stop(audioContext.currentTime + i * 0.08 + 0.3);
+                    });
+                    break;
+                    
+                case 'error':
+                    oscillator.frequency.value = 200;
+                    oscillator.type = 'sawtooth';
+                    gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                    break;
+                    
+                case 'start':
+                    [261.63, 329.63, 392.00, 523.25].forEach((freq, i) => {
+                        const osc = audioContext.createOscillator();
+                        const gain = audioContext.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioContext.destination);
+                        osc.frequency.value = freq;
+                        gain.gain.setValueAtTime(0.15, audioContext.currentTime + i * 0.1);
+                        gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + i * 0.1 + 0.2);
+                        osc.start(audioContext.currentTime + i * 0.1);
+                        osc.stop(audioContext.currentTime + i * 0.1 + 0.2);
+                    });
+                    break;
+                    
+                case 'celebration':
+                    const notes = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+                    notes.forEach((freq, i) => {
+                        const osc = audioContext.createOscillator();
+                        const gain = audioContext.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioContext.destination);
+                        osc.frequency.value = freq;
+                        gain.gain.setValueAtTime(0.15, audioContext.currentTime + i * 0.1);
+                        gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + i * 0.1 + 0.4);
+                        osc.start(audioContext.currentTime + i * 0.1);
+                        osc.stop(audioContext.currentTime + i * 0.1 + 0.4);
+                    });
+                    break;
+                    
+                case 'end':
+                    [392.00, 349.23, 329.63, 293.66].forEach((freq, i) => {
+                        const osc = audioContext.createOscillator();
+                        const gain = audioContext.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioContext.destination);
+                        osc.frequency.value = freq;
+                        gain.gain.setValueAtTime(0.15, audioContext.currentTime + i * 0.15);
+                        gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + i * 0.15 + 0.3);
+                        osc.start(audioContext.currentTime + i * 0.15);
+                        osc.stop(audioContext.currentTime + i * 0.15 + 0.3);
+                    });
+                    break;
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundToggle');
+            btn.textContent = soundEnabled ? '🔊' : '🔇';
+            playSound('click');
+            showMessage(soundEnabled ? '🔊 Ses açıldı' : '🔇 Ses kapatıldı');
+        }
+
+        // ======================
+        // PAYLAŞIM
+        // ======================
+        
+        function shareScore() {
+            const text = `🌸 Ebelik Okey oyununda ${score} puan yaptım! 👩‍⚕️💪 #MidwifeOkey #EbelikEğitimi #KanserFarkındalığı`;
+            
+            if (navigator.share) {
+                navigator.share({ 
+                    text: text,
+                    title: 'Ebelik Okey - Skorum'
+                }).catch(() => copyToClipboard(text));
+            } else {
+                copyToClipboard(text);
+            }
+        }
+
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showMessage('📋 Paylaşım metni kopyalandı!');
+        }
+
+        // ======================
+        // EKRAN GÜNCELLEMESİ
+        // ======================
+        
+        function updateDisplay() {
+            document.getElementById('timer').textContent = timeRemaining;
+            document.getElementById('score').textContent = score;
+        }
+
+        // ======================
+        // SAYFA YÜKLENDİĞİNDE
+        // ======================
+        
+        window.addEventListener('load', () => {
+            initGame();
+            
+            // Arka plan müziği için basit ambient ses
+            if (soundEnabled) {
+                playAmbientMusic();
+            }
+        });
+
+        // Basit arka plan müziği
+        function playAmbientMusic() {
+            if (!soundEnabled) return;
+            initAudioContext();
+            
+            function playNote() {
+                if (!soundEnabled) return;
+                
+                const notes = [261.63, 293.66, 329.63, 349.23, 392.00];
+                const randomNote = notes[Math.floor(Math.random() * notes.length)];
+                
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = randomNote;
+                oscillator.type = 'sine';
+                gainNode.gain.setValueAtTime(0.02, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 2);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 2);
+                
+                setTimeout(playNote, 3000 + Math.random() * 4000);
+            }
+            
+            setTimeout(playNote, 2000);
+        }
+
+        // Klavye kısayolları
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && selectedTiles.length === 2) {
+                checkMatch();
+            }
+            if (e.key === 'Escape') {
+                selectedTiles = [];
+                updateTileSelection();
+                document.getElementById('matchBtn').disabled = true;
+            }
+        });
+    </script>
+</body>
+</html>
+
+<!-- GAME OVERVIEW -->
+<!--
+🎮 OYUNUN AMACI VE KURALLARI:
+
+Bu oyun, ebelik öğrencilerinin jinekolojik kanser farkındalığını artırmak için geliştirilmiş,
+Okey tarzında bir eşleştirme oyunudur.
+
+NASIL OYNANIR:
+1. "Başla" butonuna tıklayarak oyunu başlatın
+2. Ekranda 12 taş göreceksiniz (6 kelime çiftleri)
+3. İki taş seçin ve "Eşleştir" butonuna tıklayın
+4. Kelimeler aynıysa eşleşme başarılı! +10 puan
+5. Kelimeler farklıysa -2 puan
+6. 90 saniye içinde tüm eşleşmeleri bulmaya çalışın
+7. Her doğru eşleşmeden sonra bilgilendirici bir kart gösterilir
+
+PUANLAMA:
+- Her doğru eşleşme: +10 puan
+- Her yanlış deneme: -2 puan
+- Tüm eşleşmeleri bulursanız bonus kutlama!
+
+📝 KELİMELERİ NASIL DEĞİŞTİRİRSİNİZ:
+
+Satır 197'deki gameWords dizisini düzenleyin:
+const gameWords = ['kanser', 'jinekoloji', 'papsmear', 'mamografi', 'ketem', 'spekulum'];
+
+- Her kelime için otomatik olarak 2 taş oluşturulur
+- İstediğiniz kadar kelime ekleyebilir veya çıkarabilirsiniz
+- Kelimeler Türkçe karakter içerebilir
+
+📚 BİLGİ KARTLARINI NASIL GÜNCELERSİNİZ:
+
+Satır 200-207'deki infoCards dizisini düzenleyin:
+const infoCards = [
+    "KETEM taramaları hayat kurtarır.",
+    "Pap smear, serviks kanserinin erken tanısında önemlidir.",
+    ...
+];
+
+- İstediğiniz kadar bilgi kartı ekleyebilirsiniz
+- Her doğru eşleşmeden sonra rastgele bir kart gösterilir
+- Oyun sonunda da bir bilgi kartı görüntülenir
+
+⚙️ OYUN AYARLARI:
+
+Süre değiştirme (Satır 216):
+let timeRemaining = 90; // Saniye cinsinden
+
+Puanlama sistemi (Satır 319-330):
+- Doğru eşleşme: score += 10;
+- Yanlış deneme: score -= 2;
+
+Zorluk seviyesi:
+- Daha fazla kelime = daha zor
+- Daha az süre = daha zor
+
+🎨 GÖRSEL ÖZELLEŞTİRME:
+
+Renkler:
+- Satır 19-22: Ana arka plan gradyanı
+- Satır 28-34: Animasyonlu arka plan efektleri
+- Satır 110-114: Taş renkleri
+- İstediğiniz hex renk kodlarını kullanabilirsiniz
+
+3D Efektler:
+- Satır 125-129: Hover efekti (transform: translateY(-8px) rotateX(10deg))
+- Değerleri artırarak daha belirgin 3D efekt elde edebilirsiniz
+
+🔊 SES SİSTEMİ:
+
+Sesler Web Audio API ile otomatik oluşturulur:
+- click: Taş seçimi
+- success: Doğru eşleşme
+- error: Yanlış eşleşme
+- celebration: Oyun kazanma
+- start: Oyun başlama
+- ambient: Arka plan müziği
+
+Ses açma/kapatma: Sağ üst köşedeki 🔊 butonu
+
+🏆 LİDERLİK TABLOSU:
+
+- localStorage kullanılarak tarayıcıda saklanır
+- En yüksek 5 skor gösterilir
+- Oyuncu adı, puan ve tarih bilgisi tutulur
+- "Tabloyu Temizle" ile sıfırlanabilir
+
+💾 VERI SAKLAMA:
+
+- ebelikOkeyLeaderboard: Liderlik tablosu
+- ebelikOkeyHighScore: En yüksek skor
+- Tüm veriler localStorage'da yerel olarak saklanır
+
+📱 MOBİL UYUMLULUK:
+
+Oyun tam responsive tasarıma sahiptir:
+- Mobil cihazlarda dokunmatik kontrol
+- Tablet ve masaüstünde fare kontrolü
+- Otomatik boyutlandırma
+- Tüm tarayıcılarda çalışır
+
+🎓 EĞİTİM ENTEGRASYONU:
+
+Bu oyunu ebelik derslerinize entegre etmek için:
+
+1. Kelime listesini ders konusuna göre özelleştirin
+2. Bilgi kartlarını öğrenme hedeflerinize uygun güncelleyin
+3. Sınıfta turnuva düzenleyin (liderlik tablosu kullanarak)
+4. Öğrencilere ev ödevi olarak verin
+5. Quiz öncesi tekrar aracı olarak kullanın
+
+ÖRNEK KULLANIM SENARYOLARI:
+- Jinekolojik kanser eğitimi
+- Prenatal bakım terimleri
+- Obstetrik aciller
+- Yenidoğan bakımı
+- Doğum terminolojisi
+
+Her konu için ayrı HTML dosyası oluşturabilir ve kelime listelerini değiştirebilirsiniz.
+
+🚀 PERFORMANS:
+
+- Hafif ve hızlı yüklenir
+- Harici bağımlılık yok (Three.js CDN hariç)
+- Tüm tarayıcılarda sorunsuz çalışır
+- Düşük internet hızında bile oynanabilir
+
+📤 PAYLAŞIM:
+
+Oyuncular skorlarını sosyal medyada paylaşabilir:
+"🌸 Ebelik Okey oyununda [SKOR] puan yaptım! 👩‍⚕️💪 #MidwifeOkey #EbelikEğitimi"
+
+Bu özellik viral yayılma potansiyeli oluşturur.
+
+✨ OYUNU GELİŞTİRME FİKİRLERİ:
+
+1. Zorluk seviyeleri ekleyin (kolay/orta/zor)
+2. Farklı oyun modları (yarış modu, sınırsız mod)
+3. Günlük challenge sistemi
+4. Çoklu dil desteği
+5. Daha fazla görsel tema
+6. Ses efektlerini özelleştirme
+7. Avatar seçimi
+8. Arkadaş davet sistemi
+
+Kodun herhangi bir bölümünü değiştirerek oyunu kendi ihtiyaçlarınıza göre özelleştirebilirsiniz!
+-->
